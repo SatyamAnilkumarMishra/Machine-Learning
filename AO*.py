@@ -37,3 +37,28 @@ Next = key[Index].split()
 if len(Next) == 1:
 Start = Next[0]
 Path += '<--' + shortest_path(Start, Updated_cost, H)
+
+# ADD TO PATH FOR AND PATH
+else:
+Path += '<--('+key[Index]+') '
+Start = Next[0]
+Path += '[' + shortest_path(Start, Updated_cost, H) + ' + '
+Start = Next[-1]
+Path += shortest_path(Start, Updated_cost, H) + ']'
+return Path
+# Example Usage:
+H = {'A': -1, 'B': 5, 'C': 2, 'D': 4, 'E': 7, 'F': 9, 'G': 3, 'H': 0, 'I': 0, 'J': 0}
+Conditions = {
+'A': {'OR': ['B'], 'AND': ['C', 'D']},
+'B': {'OR': ['E', 'F']},
+'C': {'OR': ['G'], 'AND': ['H', 'I']},
+'D': {'OR': ['J']}
+}
+# Weight
+weight = 1
+# Updated cost
+print('Updated Cost:')
+Updated_cost = update_cost(H, Conditions, weight)
+print('*' * 75)
+# Shortest Path
+print('Shortest Path:\n', shortest_path('A', Updated_cost, H))
