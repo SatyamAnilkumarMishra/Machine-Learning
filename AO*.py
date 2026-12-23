@@ -1,64 +1,91 @@
-def Cost(H, condition, weight = 1):
-cost = {}
-if 'AND' in condition:
-AND_nodes = condition['AND']
-Path_A = ' AND '.join(AND_nodes)
-PathA = sum(H[node]+weight for node in AND_nodes)
-cost[Path_A] = PathA
-if 'OR' in condition:
-OR_nodes = condition['OR']
-Path_B = ' OR '.join(OR_nodes)
-PathB = min(H[node]+weight for node in OR_nodes)
-cost[Path_B] = PathB
-return cost
-# Update the cost
-def update_cost(H, Conditions, weight=1):
-Main_nodes = list(Conditions.keys())
-Main_nodes.reverse()
-least_cost = {}
-for key in Main_nodes:
-condition = Conditions[key]
-print(key, ':', Conditions[key], '>>>', Cost(H, condition, weight))
-c = Cost(H, condition, weight)
-H[key] = min(c.values())
-least_cost[key] = Cost(H, condition, weight)
-return least_cost
-# Print the shortest path
-def shortest_path(Start, Updated_cost, H):
-Path = Start
-if Start in Updated_cost.keys():
-Min_cost = min(Updated_cost[Start].values())
-key = list(Updated_cost[Start].keys())
-values = list(Updated_cost[Start].values())
-Index = values.index(Min_cost)
-# FIND MINIMUM PATH KEY
-Next = key[Index].split()
-# ADD TO PATH FOR OR PATH
-if len(Next) == 1:
-Start = Next[0]
-Path += '<--' + shortest_path(Start, Updated_cost, H)
 
-# ADD TO PATH FOR AND PATH
-else:
-Path += '<--('+key[Index]+') '
-Start = Next[0]
-Path += '[' + shortest_path(Start, Updated_cost, H) + ' + '
-Start = Next[-1]
-Path += shortest_path(Start, Updated_cost, H) + ']'
-return Path
-# Example Usage:
-H = {'A': -1, 'B': 5, 'C': 2, 'D': 4, 'E': 7, 'F': 9, 'G': 3, 'H': 0, 'I': 0, 'J': 0}
-Conditions = {
-'A': {'OR': ['B'], 'AND': ['C', 'D']},
-'B': {'OR': ['E', 'F']},
-'C': {'OR': ['G'], 'AND': ['H', 'I']},
-'D': {'OR': ['J']}
+# AO* Algorithm
+
+def cost(H, conditions, weight=1):
+    costs = {}
+
+    for condition_type, nodes in conditions.items():
+
+        if condition_type == 'AND':
+            path = ' AND '.join(nodes)
+            total_cost = sum(H[node] + weight for node in nodes)
+            costs[path] = total_cost
+
+        elif condition_type == 'OR':
+            for node in nodes:
+                costs[node] = H[node] + weight
+
+    return costs
+
+
+def update_cost(H, Conditions, weight=1):
+    updated_cost = {}
+
+    # Process nodes in reverse order
+    for node in reversed(list(Conditions.keys())):
+
+        node_costs = cost(H, Conditions[node], weight)
+
+        if node_costs:
+            H[node] = min(node_costs.values())
+            updated_cost[node] = node_costs
+
+        print(node, ":", Conditions[node], ">>>", node_costs)
+
+    return updated_cost
+
+
+def shortest_path(start, updated_cost):
+    if start not in updated_cost:
+        return start
+
+    min_cost = min(updated_cost[start].values())
+
+    for path, value in updated_cost[start].items():
+
+        if value == min_cost:
+
+            # AND path
+            if ' AND ' in path:
+                nodes = path.split(' AND ')
+                sub_paths = [
+                    shortest_path(node, updated_cost)
+                    for node in nodes
+                ]
+                return start + " <-- (" + " + ".join(sub_paths) + ")"
+
+            # OR path
+            else:
+                return start + " <-- " + shortest_path(
+                    path, updated_cost
+                )
+
+    return start
+
+
+# Example graph
+H = {
+    'A': -1, 'B': 5, 'C': 2, 'D': 4,
+    'E': 7, 'F': 9, 'G': 3, 'H': 0,
+    'I': 0, 'J': 0
 }
-# Weight
+
+Conditions = {
+    'A': {'OR': ['B'], 'AND': ['C', 'D']},
+    'B': {'OR': ['E', 'F']},
+    'C': {'OR': ['G'], 'AND': ['H', 'I']},
+    'D': {'OR': ['J']}
+}
+
 weight = 1
-# Updated cost
-print('Updated Cost:')
+
+print("Updated Cost:")
 Updated_cost = update_cost(H, Conditions, weight)
-print('*' * 75)
-# Shortest Path
-print('Shortest Path:\n', shortest_path('A', Updated_cost, H))
+
+print("*" * 75)
+
+print("Shortest Path:")
+print(shortest_path('A', Updated_cost))
+
+print("\nFinal Heuristic Values:")
+print(H)
