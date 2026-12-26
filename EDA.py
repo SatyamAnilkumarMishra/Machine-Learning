@@ -1,62 +1,96 @@
+
+# Exploratory Data Analysis (EDA) - Titanic Dataset
+
 import pandas as pd
 import seaborn as sns
 import matplotlib.pyplot as plt
-# Load the datasets
-df = pd.read_csv(&#39;titanic.csv&#39;)
-# Display the first few rows of the training data
 
+# 1. Load and explore dataset
+df = pd.read_csv("titanic.csv")
+
+print("First 5 Records:")
 print(df.head())
-# Get information about the dataset
-print(df.info())
-2. Handle Missing Values
- Identify Missing Data: Use isnull().sum() to find columns with missing values. 
- Impute Missing Values: Decide how to fill missing values (e.g., using the mean or
-median for numerical columns like Age, or the mode for categorical columns
-like Embarked). 
-Code Example Python
-# Check for missing values
+
+print("\nDataset Information:")
+df.info()
+
+print("\nStatistical Summary:")
+print(df.describe())
+
+# 2. Handle missing values
+print("\nMissing Values:")
 print(df.isnull().sum())
-# Fill missing Age values with the median age
-df[&#39;Age&#39;].fillna(df[&#39;Age&#39;].median(), inplace=True)
-# Fill missing Embarked values with the most frequent port
-df[&#39;Embarked&#39;].fillna(df[&#39;Embarked&#39;].mode()[0], inplace=True)
 
-3. Analyze Categorical Variables
- Bar Plots for Survival:
-Use Seaborn&#39;s countplot to visualize the count of survivors and non-survivors. 
- Compare Categories:
-Analyze the survival rates across different categories like gender (Sex) and passenger class
-(Pclass). 
-Code Example Python
-# Survival by Sex
-sns.countplot(x=&#39;Sex&#39;, hue=&#39;Survived&#39;, data=df)
-plt.title(&#39;Survival by Sex&#39;)
-plt.show()
-# Survival by Pclass
-sns.countplot(x=&#39;Pclass&#39;, hue=&#39;Survived&#39;, data=df)
-plt.title(&#39;Survival by Pclass&#39;)
-plt.show()
-4. Analyze Numerical Variables
- Histograms and Distributions: Use histograms to see the distribution of Age and Fare. 
- Violin Plots: Create violin plots to understand the distribution of Age across
-different Pclass and Sex. 
+# Fill numerical missing values with median
+if 'Age' in df.columns:
+    df['Age'] = df['Age'].fillna(df['Age'].median())
 
-Code Example Python
-# Distribution of Age
-sns.histplot(df[&#39;Age&#39;], kde=True)
-plt.title(&#39;Distribution of Age&#39;)
+# Fill categorical missing values with mode
+if 'Embarked' in df.columns:
+    df['Embarked'] = df['Embarked'].fillna(
+        df['Embarked'].mode()[0]
+    )
+
+print("\nMissing Values After Handling:")
+print(df.isnull().sum())
+
+# 3. Analyze categorical variables
+
+# Survival count
+sns.countplot(data=df, x='Survived')
+plt.title("Survival Count")
 plt.show()
-# Age distribution by Sex and Pclass
-sns.violinplot(x=&#39;Pclass&#39;, y=&#39;Age&#39;, hue=&#39;Sex&#39;, data=df)
-plt.title(&#39;Age Distribution by Pclass and Sex&#39;)
+
+# Survival by gender
+sns.countplot(data=df, x='Sex', hue='Survived')
+plt.title("Survival by Sex")
 plt.show()
-5. Find Relationships Between Features 
- Correlation Heatmap:
-Create a correlation heatmap to visualize the relationships between numerical features.
- Pair Plots:
-Use pairplot to visualize pairwise relationships between numerical variables.
-Code Example Python
-# Correlation heatmap of numerical features
-sns.heatmap(df.corr(numeric_only=True), annot=True, cmap=&#39;coolwarm&#39;)
-plt.title(&#39;Correlation Heatmap&#39;)
+
+# Survival by passenger class
+sns.countplot(data=df, x='Pclass', hue='Survived')
+plt.title("Survival by Passenger Class")
 plt.show()
+
+# 4. Analyze numerical variables
+
+# Age distribution
+sns.histplot(data=df, x='Age', kde=True)
+plt.title("Age Distribution")
+plt.show()
+
+# Fare distribution
+sns.histplot(data=df, x='Fare', kde=True)
+plt.title("Fare Distribution")
+plt.show()
+
+# Age distribution by gender and class
+sns.violinplot(
+    data=df,
+    x='Pclass',
+    y='Age',
+    hue='Sex'
+)
+plt.title("Age by Passenger Class and Sex")
+plt.show()
+
+# 5. Find relationships between features
+
+# Correlation heatmap
+plt.figure(figsize=(10, 6))
+sns.heatmap(
+    df.corr(numeric_only=True),
+    annot=True,
+    cmap='coolwarm',
+    fmt='.2f'
+)
+plt.title("Correlation Heatmap")
+plt.show()
+
+# Pair plot
+sns.pairplot(
+    df[['Survived', 'Pclass', 'Age', 'Fare', 'SibSp', 'Parch']].dropna(),
+    hue='Survived'
+)
+plt.show()
+
+print("\nEDA Completed Successfully!")
